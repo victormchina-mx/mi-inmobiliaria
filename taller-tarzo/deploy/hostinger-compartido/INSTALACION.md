@@ -78,14 +78,17 @@ php artisan tarzo:crear-usuario tu-correo@dominio.com --nombre="Victor China" --
 
 ## 5. Cron (obligatorio)
 
-hPanel → Avanzado → Trabajos Cron → **Personalizado**, cada minuto (`* * * * *`):
+hPanel → Avanzado → Trabajos Cron → **Personalizado**, cada minuto (`* * * * *`), con este comando
+(sin `>`, `&&` ni `cd`: hPanel altera esos caracteres y el cron no llega a ejecutar `artisan`):
 
 ```
-cd /home/USUARIO/domains/vmch.net/tarzo-repo/taller-tarzo && /usr/bin/php artisan schedule:run >> /dev/null 2>&1
+/bin/bash /home/USUARIO/domains/vmch.net/tarzo-repo/taller-tarzo/deploy/hostinger-compartido/cron.sh
 ```
 
-Comprueba la ruta de PHP con `which php` por SSH; en algunos planes es `/opt/alt/php83/usr/bin/php`.
+El script entra a la carpeta, ejecuta `schedule:run` y deja la salida en `storage/logs/cron.log`.
+Si PHP no está en `/usr/bin/php` (`which php`), edita `PHP_BIN` en el script.
 Este cron procesa la cola (avisos, PDFs, fotos) y las tareas programadas.
+Comprobar: `tail -n 5 storage/logs/cron.log` debe mostrar una línea por minuto.
 
 ## 6. Verificar
 
