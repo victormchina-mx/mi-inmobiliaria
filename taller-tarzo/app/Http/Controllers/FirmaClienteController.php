@@ -23,6 +23,8 @@ class FirmaClienteController extends Controller
             'checkin' => $checkin,
             'orden' => $checkin->orden,
             'fotos' => collect($checkin->fotos ?? [])->map(fn ($f) => Media::urlTemporal($f, 120))->filter()->values(),
+            'video' => $checkin->video ? Media::urlTemporal($checkin->video, 120) : null,
+            'videoTipo' => $checkin->video && Media::disco()->exists($checkin->video) ? Media::disco()->mimeType($checkin->video) : null,
             'urlEnvio' => $this->urlFirmadaActual(request()),
         ]);
     }

@@ -68,6 +68,16 @@
         </section>
     @endif
 
+    @if ($video)
+        <section class="card">
+            <h2>Video del recorrido</h2>
+            <video controls playsinline preload="metadata" class="video">
+                <source src="{{ $video }}" @if ($videoTipo) type="{{ $videoTipo === 'video/quicktime' ? 'video/mp4' : $videoTipo }}" @endif>
+            </video>
+            <p class="nota">Si el video no se reproduce en tu celular, <a href="{{ $video }}" target="_blank" rel="noopener">ábrelo aquí</a>.</p>
+        </section>
+    @endif
+
     <section class="card">
         <h2>Tablero e inventario</h2>
         <div><strong>Testigos encendidos:</strong>

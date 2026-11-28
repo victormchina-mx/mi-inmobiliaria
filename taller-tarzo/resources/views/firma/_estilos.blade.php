@@ -18,6 +18,7 @@
     .lista-danos li { margin-bottom: 10px; }
     .dano-foto { display: block; margin-top: 6px; max-width: 220px; }
     .dano-foto img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+    .video { width: 100%; max-height: 70vh; border-radius: 8px; background: #000; }
     .nota { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
     @media (max-width: 420px) { .danos { grid-template-columns: 1fr; } }
     .fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }

@@ -15,10 +15,18 @@ class ArchivoPrivadoController extends Controller
         $ruta = Media::decodificar($clave);
         abort_unless($ruta && Media::disco()->exists($ruta), 404);
 
-        return Media::disco()->response($ruta, basename($ruta), [
+        $cabeceras = [
             'Cache-Control' => 'private, max-age=600',
-            'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+            'Content-Security-Policy' => "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox",
             'X-Content-Type-Options' => 'nosniff',
-        ]);
+        ];
+
+        // En disco local se entrega como archivo binario: admite peticiones por rangos (Range),
+        // que Safari en iPhone exige para reproducir video.
+        if (Media::esLocal()) {
+            return response()->file(Media::disco()->path($ruta), [...$cabeceras, 'Content-Type' => Media::disco()->mimeType($ruta) ?: 'application/octet-stream']);
+        }
+
+        return Media::disco()->response($ruta, basename($ruta), $cabeceras);
     }
 }

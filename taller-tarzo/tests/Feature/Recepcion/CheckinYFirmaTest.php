@@ -183,6 +183,22 @@ class CheckinYFirmaTest extends RecepcionTestCase
             ->assertSee('/archivo/'.Media::codificar('checkins/general.jpg'), false);
     }
 
+    public function test_la_pagina_de_firma_muestra_el_video_y_se_puede_reproducir_por_partes(): void
+    {
+        Media::disco()->put('checkins/recorrido.mp4', str_repeat('0123456789', 100));
+        $this->checkin->update([...$this->llenarInventario(), 'video' => 'checkins/recorrido.mp4', 'completado_at' => now()]);
+        auth()->logout();
+
+        $this->get(EnlaceFirma::generar($this->checkin))->assertOk()
+            ->assertSee('Video del recorrido')
+            ->assertSee('/archivo/'.Media::codificar('checkins/recorrido.mp4'), false);
+
+        // Safari en iPhone pide el video por rangos: debe responder 206 con solo ese pedazo.
+        $url = Media::urlTemporal('checkins/recorrido.mp4');
+        $parcial = $this->get($url, ['Range' => 'bytes=0-9'])->assertStatus(206);
+        $this->assertSame('bytes 0-9/1000', $parcial->headers->get('Content-Range'));
+    }
+
     public function test_no_se_firma_un_inventario_que_no_se_ha_guardado(): void
     {
         auth()->logout();
