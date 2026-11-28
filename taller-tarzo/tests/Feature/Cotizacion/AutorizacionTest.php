@@ -34,6 +34,20 @@ class AutorizacionTest extends CotizacionTestCase
         Mail::assertQueued(PresupuestoParaAutorizar::class, fn ($m) => $m->hasTo('cliente@example.com') && $m->rol === 'cliente');
     }
 
+    public function test_desde_la_pantalla_enviar_con_correo_marcado_manda_el_correo(): void
+    {
+        Mail::fake();
+        $c = $this->cotizacionConPartidas();
+        $this->actingAs($this->asesor);
+
+        Livewire::test(\App\Filament\Resources\Cotizaciones\Pages\EditCotizacion::class, ['record' => $c->getRouteKey()])
+            ->callAction('enviar', ['rol' => 'cliente', 'correo' => ['cliente']])
+            ->assertHasNoActionErrors();
+
+        $this->assertSame(EstadoCotizacion::Enviada, $c->fresh()->estado);
+        Mail::assertQueued(PresupuestoParaAutorizar::class, fn ($m) => $m->hasTo('cliente@example.com'));
+    }
+
     public function test_no_se_envia_una_cotizacion_vacia(): void
     {
         $c = app(AbrirCotizacion::class)($this->orden(), $this->asesor);
