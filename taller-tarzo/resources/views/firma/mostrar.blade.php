@@ -39,21 +39,34 @@
         @else
             <div class="danos">
                 <div>{!! \App\Support\DiagramaDanos::svg($checkin->danos->pluck('zona'), 120) !!}</div>
-                <ul>
+                <ul class="lista-danos">
                     @foreach ($checkin->danos as $dano)
-                        <li><strong>{{ $dano->zona->getLabel() }}:</strong> {{ $dano->tipo->getLabel() }}@if($dano->descripcion) · {{ $dano->descripcion }}@endif</li>
+                        @php $fotoDano = $dano->foto ? \App\Support\Media::urlTemporal($dano->foto, 120) : null; @endphp
+                        <li>
+                            <div><strong>{{ $dano->zona->getLabel() }}:</strong> {{ $dano->tipo->getLabel() }}{{ $dano->descripcion ? ' · '.$dano->descripcion : '' }}</div>
+                            @if ($fotoDano)
+                                <a href="{{ $fotoDano }}" target="_blank" rel="noopener" class="dano-foto">
+                                    <img src="{{ $fotoDano }}" alt="Foto del daño: {{ $dano->zona->getLabel() }}" loading="lazy">
+                                </a>
+                            @endif
+                        </li>
                     @endforeach
                 </ul>
             </div>
         @endif
-        @if ($fotos->isNotEmpty())
+    </section>
+
+    @if ($fotos->isNotEmpty())
+        <section class="card">
+            <h2>Fotos del vehículo al ingresar</h2>
             <div class="fotos">
                 @foreach ($fotos as $url)
-                    <img src="{{ $url }}" alt="Foto del vehículo al ingresar" loading="lazy">
+                    <a href="{{ $url }}" target="_blank" rel="noopener"><img src="{{ $url }}" alt="Foto del vehículo al ingresar" loading="lazy"></a>
                 @endforeach
             </div>
-        @endif
-    </section>
+            <p class="nota">Toca una foto para verla en grande.</p>
+        </section>
+    @endif
 
     <section class="card">
         <h2>Tablero e inventario</h2>

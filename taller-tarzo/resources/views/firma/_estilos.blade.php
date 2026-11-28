@@ -15,8 +15,13 @@
     .chip.falta { background: #fde8e6; color: var(--danger); }
     .danos { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: start; }
     .danos ul { margin: 0; padding-left: 18px; }
+    .lista-danos li { margin-bottom: 10px; }
+    .dano-foto { display: block; margin-top: 6px; max-width: 220px; }
+    .dano-foto img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+    .nota { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    @media (max-width: 420px) { .danos { grid-template-columns: 1fr; } }
     .fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .fotos img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; }
+    .fotos a { display: block; } .fotos img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; }
     .legal { font-size: 14px; color: var(--muted); max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
     .legal p, .legal ol { margin: 0 0 8px; }
     label.check { display: flex; gap: 10px; align-items: flex-start; }

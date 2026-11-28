@@ -168,6 +168,21 @@ class CheckinYFirmaTest extends RecepcionTestCase
         $this->get($enlace)->assertOk()->assertSee('ya fue firmado')->assertDontSee('Firmar inventario');
     }
 
+    public function test_la_pagina_de_firma_muestra_la_foto_de_cada_dano(): void
+    {
+        Media::disco()->put('checkins/dano.jpg', 'x');
+        Media::disco()->put('checkins/general.jpg', 'x');
+        $this->checkin->update([...$this->llenarInventario(), 'fotos' => ['checkins/general.jpg'], 'completado_at' => now()]);
+        $this->checkin->danos()->create(['zona' => 'facia_delantera', 'tipo' => 'rayon', 'descripcion' => 'Rayón de 10 cm', 'foto' => 'checkins/dano.jpg', 'orden' => 1]);
+        auth()->logout();
+
+        $this->get(EnlaceFirma::generar($this->checkin))->assertOk()
+            ->assertSee('Rayón de 10 cm')
+            ->assertSee('/archivo/'.Media::codificar('checkins/dano.jpg'), false)
+            ->assertSee('Fotos del vehículo al ingresar')
+            ->assertSee('/archivo/'.Media::codificar('checkins/general.jpg'), false);
+    }
+
     public function test_no_se_firma_un_inventario_que_no_se_ha_guardado(): void
     {
         auth()->logout();
