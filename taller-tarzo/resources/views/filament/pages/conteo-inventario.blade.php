@@ -38,7 +38,7 @@
                 </table>
             </div>
             <div>
-                <x-filament::button color="success" wire:click="aplicar" wire:confirm="Se registrarán ajustes para que la existencia del sistema sea igual a lo contado. ¿Continuar?">Aplicar ajustes</x-filament::button>
+                <x-filament::button color="success" wire:click="mountAction('aplicarAjustes')">Aplicar ajustes</x-filament::button>
             </div>
         @else
             <x-filament::section><p style="color:var(--gray-500)">Todavía no hay productos en este conteo.</p></x-filament::section>

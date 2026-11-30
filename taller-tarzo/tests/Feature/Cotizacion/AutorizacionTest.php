@@ -40,7 +40,7 @@ class AutorizacionTest extends CotizacionTestCase
         $c = $this->cotizacionConPartidas();
         $this->actingAs($this->asesor);
 
-        Livewire::test(\App\Filament\Resources\Cotizaciones\Pages\EditCotizacion::class, ['record' => $c->getRouteKey()])
+        Livewire::test(EditCotizacion::class, ['record' => $c->getRouteKey()])
             ->callAction('enviar', ['rol' => 'cliente', 'correo' => ['cliente']])
             ->assertHasNoActionErrors();
 

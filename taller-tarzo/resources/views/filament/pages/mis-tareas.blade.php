@@ -28,9 +28,12 @@
                     <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
                         @if ($enProceso)
                             <x-filament::button color="warning" size="lg" wire:click="mountAction('pausar', { tarea: {{ $t->id }} })">Pausar</x-filament::button>
-                            <x-filament::button color="success" size="lg" wire:click="terminar({{ $t->id }})" wire:confirm="¿Terminaste esta tarea?">Terminar</x-filament::button>
+                            <x-filament::button color="success" size="lg" wire:click="mountAction('terminar', { tarea: {{ $t->id }} })">Terminar</x-filament::button>
+                        @elseif ($t->estado === \App\Enums\EstadoTarea::Pausada)
+                            <x-filament::button size="lg" wire:click="iniciar({{ $t->id }})">Reanudar</x-filament::button>
+                            <x-filament::button color="success" size="lg" wire:click="mountAction('terminar', { tarea: {{ $t->id }} })">Terminar</x-filament::button>
                         @else
-                            <x-filament::button size="lg" wire:click="iniciar({{ $t->id }})" style="grid-column: span 2">{{ $t->estado === \App\Enums\EstadoTarea::Pausada ? 'Reanudar' : 'Iniciar' }}</x-filament::button>
+                            <x-filament::button size="lg" wire:click="iniciar({{ $t->id }})" style="grid-column: span 2">Iniciar</x-filament::button>
                         @endif
                         <x-filament::button color="gray" size="lg" icon="heroicon-o-camera" wire:click="mountAction('evidencia', { tarea: {{ $t->id }} })">Fotos</x-filament::button>
                     </div>

@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Models\Producto;
 use App\Services\Inventario\Inventario;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -68,6 +69,15 @@ class ConteoInventario extends Page
     public function quitar(int $id): void
     {
         unset($this->conteo[$id]);
+    }
+
+    public function aplicarAjustesAction(): Action
+    {
+        return Action::make('aplicarAjustes')->label('Aplicar ajustes')->color('success')
+            ->requiresConfirmation()
+            ->modalHeading('¿Aplicar los ajustes del conteo?')
+            ->modalDescription('Se registrarán ajustes para que la existencia del sistema sea igual a lo contado.')
+            ->action(fn () => $this->aplicar());
     }
 
     public function aplicar(): void

@@ -106,6 +106,20 @@ class MisTareas extends Page
         $this->ejecutar(fn () => app(RelojTarea::class)->terminar($this->tareaPropia($tareaId)), 'Tarea terminada');
     }
 
+    /**
+     * Confirmación con la ventana del panel: algunos navegadores de celular bloquean el confirm() nativo
+     * (wire:confirm) y el botón parecía no hacer nada.
+     */
+    public function terminarAction(): Action
+    {
+        return Action::make('terminar')->label('Terminar')->color('success')
+            ->requiresConfirmation()
+            ->modalHeading('¿Terminaste esta tarea?')
+            ->modalDescription('Se registra la hora de término. Si falta algo, mejor pausa la tarea.')
+            ->modalSubmitActionLabel('Sí, terminé')
+            ->action(fn (array $arguments) => $this->terminar((int) $arguments['tarea']));
+    }
+
     public function pausarAction(): Action
     {
         return Action::make('pausar')->label('Pausar')->modalHeading('¿Por qué pausas?')->modalWidth('md')
