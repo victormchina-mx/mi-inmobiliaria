@@ -96,15 +96,19 @@ class PantallasPisoTest extends PisoTestCase
             ->assertHasNoActionErrors();
         $this->assertSame(1, $orden->evidencias()->count());
 
-        // Terminar usa la ventana de confirmación del panel (no el confirm() del navegador) y
-        // también se puede desde la pausa.
+        // En pausa no se ofrece Terminar: primero se reanuda.
         Livewire::test(MisTareas::class)
+            ->assertDontSeeHtml("mountAction('terminar'")
+            ->callAction('terminar', arguments: ['tarea' => $tarea->id]);
+        $this->assertSame(EstadoTarea::Pausada, $tarea->fresh()->estado);
+
+        // Terminar usa la ventana de confirmación del panel (no el confirm() del navegador).
+        Livewire::test(MisTareas::class)->call('iniciar', $tarea->id)
             ->assertSeeHtml("mountAction('terminar', { tarea: {$tarea->id} })")
             ->assertDontSeeHtml('wire:confirm')
             ->callAction('terminar', arguments: ['tarea' => $tarea->id])
             ->assertHasNoActionErrors();
         $this->assertSame(EstadoTarea::Terminada, $tarea->fresh()->estado);
-        $this->assertGreaterThan(0, $tarea->registros()->count(), 'Conserva el tiempo trabajado antes de la pausa');
 
         // Navegación del técnico: no entra a carga de trabajo ni a clientes.
         $this->get('/panel/carga-trabajo')->assertForbidden();

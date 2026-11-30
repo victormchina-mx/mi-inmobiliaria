@@ -117,7 +117,16 @@ class MisTareas extends Page
             ->modalHeading('¿Terminaste esta tarea?')
             ->modalDescription('Se registra la hora de término. Si falta algo, mejor pausa la tarea.')
             ->modalSubmitActionLabel('Sí, terminé')
-            ->action(fn (array $arguments) => $this->terminar((int) $arguments['tarea']));
+            ->action(function (array $arguments) {
+                // Solo desde "En proceso": una tarea en pausa se reanuda antes de terminarla.
+                $tarea = $this->tareaPropia((int) $arguments['tarea']);
+                if ($tarea->estado !== EstadoTarea::EnProceso) {
+                    Notification::make()->title('Reanuda la tarea antes de terminarla')->warning()->send();
+
+                    return;
+                }
+                $this->terminar($tarea->id);
+            });
     }
 
     public function pausarAction(): Action
