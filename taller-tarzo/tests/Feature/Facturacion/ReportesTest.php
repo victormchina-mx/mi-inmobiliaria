@@ -71,6 +71,8 @@ class ReportesTest extends FacturacionTestCase
 
     public function test_indicadores_del_mes_y_cuello_de_botella(): void
     {
+        // A mitad de mes: las estancias de días anteriores deben caer dentro del mismo mes.
+        \Illuminate\Support\Carbon::setTestNow(now()->startOfMonth()->addDays(14)->setTime(12, 0));
         $orden = $this->ordenParticular();
         $diag = Etapa::where('clave', 'diagnostico')->first();
         $mec = Etapa::where('clave', 'mecanica')->first();
@@ -94,6 +96,7 @@ class ReportesTest extends FacturacionTestCase
 
         $this->assertStringStartsWith('PK', ExportarIndicadores::xlsx(now()->startOfMonth(), now()->endOfMonth()));
         $this->assertCount(6, app(Indicadores::class)->tendencia());
+        \Illuminate\Support\Carbon::setTestNow();
     }
 
     public function test_pantallas_de_facturacion_y_reportes_por_rol(): void
