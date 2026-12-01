@@ -39,8 +39,10 @@ class SiniestroForm
                     ->suffix(fn (Get $get) => $get('deducible_tipo') === 'porcentaje' ? '%' : null),
                 TextInput::make('valor_comercial')->label('Valor comercial / suma asegurada')->numeric()->minValue(0)->prefix('$')
                     ->visible(fn (Get $get) => $get('deducible_tipo') === 'porcentaje')->required(fn (Get $get) => $get('deducible_tipo') === 'porcentaje'),
-                TextInput::make('demerito')->label('Demérito')->helperText('Desgaste que paga el cliente (llantas, batería…).')->numeric()->minValue(0)->prefix('$')->default(0),
-                TextInput::make('salvamento')->label('Salvamento')->helperText('Valor de piezas recuperadas que la aseguradora descuenta.')->numeric()->minValue(0)->prefix('$')->default(0),
+                TextInput::make('demerito')->label('Demérito')->helperText('Desgaste que paga el cliente (llantas, batería…).')->numeric()->minValue(0)->prefix('$')->default(0)
+                    ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : 0),
+                TextInput::make('salvamento')->label('Salvamento')->helperText('Valor de piezas recuperadas que la aseguradora descuenta.')->numeric()->minValue(0)->prefix('$')->default(0)
+                    ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : 0),
             ]),
             FileUpload::make('orden_admision')->label('Orden de admisión o vale de reparación (PDF o foto)')
                 ->disk(fn () => Media::nombreDisco())->directory('siniestros')->visibility('private')

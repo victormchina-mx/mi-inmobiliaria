@@ -11,6 +11,7 @@ use App\Enums\EstadoCotizacion;
 use App\Enums\EstadoPartida;
 use App\Enums\TipoOrden;
 use App\Filament\Resources\Cotizaciones\Pages\EditCotizacion;
+use App\Filament\Resources\OrdenServicios\Pages\ViewOrdenServicio;
 use App\Mail\PresupuestoParaAutorizar;
 use App\Models\Aseguradora;
 use App\Models\Cotizacion;
@@ -46,6 +47,26 @@ class AutorizacionTest extends CotizacionTestCase
 
         $this->assertSame(EstadoCotizacion::Enviada, $c->fresh()->estado);
         Mail::assertQueued(PresupuestoParaAutorizar::class, fn ($m) => $m->hasTo('cliente@example.com'));
+    }
+
+    public function test_el_siniestro_se_guarda_con_demerito_y_salvamento_vacios(): void
+    {
+        $orden = $this->orden(TipoOrden::Seguro);
+        $this->actingAs($this->asesor);
+
+        Livewire::test(ViewOrdenServicio::class, ['record' => $orden->getRouteKey()])
+            ->callAction('siniestro', [
+                'numero' => 'Q-2026-001', 'estatus' => 'por_valuar', 'ajustador_nombre' => 'Adrián Pérez',
+                'ajustador_email' => 'ajustador@example.com', 'deducible_tipo' => 'monto', 'deducible_valor' => 3000,
+                'valor_comercial' => null, 'demerito' => null, 'salvamento' => null,
+            ])
+            ->assertHasNoActionErrors();
+
+        $s = $orden->fresh()->siniestro;
+        $this->assertSame('Q-2026-001', $s->numero);
+        $this->assertEquals(0, $s->demerito);
+        $this->assertEquals(0, $s->salvamento);
+        $this->assertSame('Q-2026-001', $orden->fresh()->numero_siniestro);
     }
 
     public function test_no_se_envia_una_cotizacion_vacia(): void

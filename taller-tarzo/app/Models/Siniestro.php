@@ -34,6 +34,16 @@ class Siniestro extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Montos que la tabla exige: un campo vacío del formulario cuenta como $0.
+        static::saving(function (self $s) {
+            foreach (['deducible_valor', 'demerito', 'salvamento'] as $campo) {
+                $s->{$campo} ??= 0;
+            }
+        });
+    }
+
     public function orden(): BelongsTo
     {
         return $this->belongsTo(OrdenServicio::class, 'orden_servicio_id');
