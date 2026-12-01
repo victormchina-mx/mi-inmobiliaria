@@ -4,12 +4,15 @@ namespace App\Providers\Filament;
 
 use App\Enums\Rol;
 use App\Filament\AvatarProviders\Iniciales;
+use App\Filament\Resources\OrdenServicios\OrdenServicioResource;
+use App\Models\OrdenServicio;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -69,6 +72,16 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Reportes'),
                 NavigationGroup::make('Catálogos'),
                 NavigationGroup::make('Administración'),
+            ])
+            ->navigationItems([
+                // Acceso de Contabilidad a las órdenes entregadas que faltan por facturar.
+                NavigationItem::make('Órdenes por facturar')
+                    ->group('Facturación')->sort(0)
+                    ->icon('heroicon-o-clipboard-document-check')
+                    ->url(fn () => OrdenServicioResource::getUrl('index', ['tab' => 'por_facturar']))
+                    ->badge(fn () => ($n = OrdenServicio::porFacturar()->count()) ? (string) $n : null, color: 'warning')
+                    ->isActiveWhen(fn () => request()->query('tab') === 'por_facturar')
+                    ->visible(fn () => (bool) auth()->user()?->can('facturacion.gestionar')),
             ])
             ->sidebarCollapsibleOnDesktop()
             ->databaseNotifications()

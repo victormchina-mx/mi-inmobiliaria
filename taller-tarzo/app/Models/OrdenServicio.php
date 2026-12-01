@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EstadoCotizacion;
 use App\Enums\TipoOrden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -105,6 +106,17 @@ class OrdenServicio extends Model
     public function requisiciones(): HasMany
     {
         return $this->hasMany(Requisicion::class);
+    }
+
+    /**
+     * Entregadas, con trabajo autorizado y sin factura vigente (garantías e internas no se cobran).
+     */
+    public function scopePorFacturar(Builder $query): Builder
+    {
+        return $query->whereNotNull('fecha_entrega')
+            ->whereNotIn('tipo', [TipoOrden::Garantia->value, TipoOrden::Interna->value])
+            ->whereHas('cotizaciones', fn (Builder $c) => $c->whereIn('estado', [EstadoCotizacion::Aprobada->value, EstadoCotizacion::AprobadaParcial->value]))
+            ->whereDoesntHave('facturas', fn (Builder $f) => $f->where('tipo', Factura::INGRESO)->where('estado', '!=', 'cancelada'));
     }
 
     public function facturas(): HasMany

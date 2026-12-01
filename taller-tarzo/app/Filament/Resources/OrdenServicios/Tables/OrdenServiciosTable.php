@@ -9,7 +9,6 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -21,13 +20,6 @@ class OrdenServiciosTable
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['vehiculo', 'cliente', 'etapa', 'checkin', 'asesor']))
             ->columns(self::columnas())
             ->filters([
-                TernaryFilter::make('abiertas')->label('Estado')
-                    ->trueLabel('Abiertas')->falseLabel('Cerradas')->placeholder('Todas')
-                    ->default(true)
-                    ->queries(
-                        true: fn (Builder $q) => $q->whereNull('cerrada_at'),
-                        false: fn (Builder $q) => $q->whereNotNull('cerrada_at'),
-                    ),
                 SelectFilter::make('etapa_id')->label('Etapa')->relationship('etapa', 'nombre', fn ($query) => $query->orderBy('orden'))->multiple(),
                 SelectFilter::make('tipo')->label('Tipo')->options(TipoOrden::class),
                 SelectFilter::make('aseguradora_id')->label('Aseguradora')->relationship('aseguradora', 'nombre'),

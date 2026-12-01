@@ -9,13 +9,16 @@ use App\Actions\Facturacion\PrepararFacturas;
 use App\Actions\Facturacion\RegistrarPago;
 use App\Enums\EstadoFactura;
 use App\Enums\EstadoPartida;
+use App\Filament\Resources\OrdenServicios\Pages\ListOrdenServicios;
 use App\Models\Factura;
+use App\Models\OrdenServicio;
 use App\Services\Cfdi\Facturador;
 use App\Services\Cotizacion\Contexto;
 use App\Services\Cotizacion\Cotizador;
 use App\Support\Media;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 
 class FacturasTest extends FacturacionTestCase
 {
@@ -47,6 +50,28 @@ class FacturasTest extends FacturacionTestCase
 
         $this->expectException(ValidationException::class);
         app(PrepararFacturas::class)($orden, $this->contador);
+    }
+
+    public function test_ordenes_por_facturar_y_su_pestana(): void
+    {
+        $abierta = $this->ordenParticular();
+        $entregada = $this->ordenParticular();
+        $entregada->forceFill(['fecha_entrega' => now(), 'cerrada_at' => now()])->save();
+
+        $this->assertSame([$entregada->id], OrdenServicio::porFacturar()->pluck('id')->all(), 'Solo entregadas sin factura');
+
+        $this->actingAs($this->contador);
+        Livewire::test(ListOrdenServicios::class, ['activeTab' => 'por_facturar'])
+            ->assertCanSeeTableRecords([$entregada])
+            ->assertCanNotSeeTableRecords([$abierta]);
+        $this->get('/panel')->assertSee('Órdenes por facturar');
+
+        app(PrepararFacturas::class)($entregada, $this->contador);
+        $this->assertSame(0, OrdenServicio::porFacturar()->count(), 'Con borrador ya no está pendiente');
+
+        // La pestaña "Abiertas" sigue siendo la predeterminada y oculta las entregadas.
+        Livewire::test(ListOrdenServicios::class)
+            ->assertCanSeeTableRecords([$abierta])->assertCanNotSeeTableRecords([$entregada]);
     }
 
     public function test_partidas_en_cero_no_se_facturan(): void
